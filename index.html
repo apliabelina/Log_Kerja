@@ -26,7 +26,7 @@ th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px soli
 #auth{max-width:340px;margin:12vh auto;background:var(--card);padding:24px;border-radius:10px;border:1px solid var(--line)}#auth input{margin:6px 0 12px}
 .ch{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px;margin:0 6px 6px 0}.ch button{border:0;color:var(--bad);padding:0 6px;background:none}
 .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
-.hr{display:grid;grid-template-columns:84px repeat(31,minmax(15px,1fr)) 56px 64px;gap:2px;align-items:center;font-size:12px;margin-bottom:2px}.hr i{aspect-ratio:1;border-radius:3px;background:#e6ebea}.hr i.off{background:#c9d1d0}.hr i.x{background:none}.hr b{text-align:right}.hh span{color:var(--mut);text-align:center}
+.hr{display:grid;grid-template-columns:84px repeat(31,minmax(15px,1fr)) 56px 64px;gap:2px;align-items:center;font-size:12px;margin-bottom:2px}.hr i{aspect-ratio:1;border-radius:3px;background:#e6ebea}..hr i.off{background:#c9d1d0}.hr i.lb{background:repeating-linear-gradient(45deg,#5f9bc4 0 3px,#a9cbe3 3px 6px);outline:2px solid #2c6b9a;outline-offset:-2px}.hr i.x{background:none}.hr b{text-align:right}.hh span{color:var(--mut);text-align:center}
 .lg{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px;margin-top:10px}.lg i{width:16px;height:16px;border-radius:3px}
 @media(max-width:600px){.g{grid-template-columns:1fr}.mo{grid-template-columns:70px 1fr 90px}}
 </style></head><body>
@@ -121,7 +121,7 @@ function vHeat(){
   for(let d=1;d<=31;d++){if(d>dim){cs+='<i class="x"></i>';continue}
    const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,v=val[k]||0,w=new Date(y,m,d).getDay(),off=w==0||w==6||lib.has(k);
    tot+=v;if(v>best){best=v;bd=d}
-   cs+=`<i class="${off?'off':''}" style="${v?`background:${c(.18+.82*v/mx)}`:''}" title="${tgl(k,1)}: ${f(v)} ${u}${lib.has(k)?' (libur)':''}"></i>`}
+   cs+=`<i class="${lib.has(k)?'lb':off?'off':''}" style="${v?`background:${c(.18+.82*v/mx)}`:''}" title="${tgl(k,1)}: ${f(v)} ${u}${lib.has(k)?' (libur)':''}"></i>`}
   rows+=`<div class="hr"><span>${BLN[m]}</span>${cs}<b>${f(tot)}</b><span class="mut">${bd=='-'?'-':'tgl '+bd}</span></div>`}
  $('#v').innerHTML=`<div class="bar"><select id="hm"><option value="n">Jumlah output</option><option value="j" ${M=='j'?'selected':''}>Jam kerja</option></select><span class="mut" style="align-self:center">Makin merah makin sibuk. Abu-abu: akhir pekan dan libur.</span></div>
  <div class="tw" style="padding:12px"><div style="min-width:860px"><div class="hr hh"><span></span>${Array.from({length:31},(_,i)=>`<span>${i+1}</span>`).join('')}<span>Total</span><span>Tersibuk</span></div>${rows}</div></div>
