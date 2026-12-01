@@ -29,11 +29,21 @@ th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px soli
 .hr{display:grid;grid-template-columns:84px repeat(31,minmax(15px,1fr)) 56px 64px;gap:2px;align-items:center;font-size:12px;margin-bottom:2px}.hr i{aspect-ratio:1;border-radius:3px;background:#e6ebea}..hr i.off{background:#c9d1d0}.hr i.lb{background:repeating-linear-gradient(45deg,#5f9bc4 0 3px,#a9cbe3 3px 6px);outline:2px solid #2c6b9a;outline-offset:-2px}.hr i.x{background:none}.hr b{text-align:right}.hh span{color:var(--mut);text-align:center}
 .lg{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px;margin-top:10px}.lg i{width:16px;height:16px;border-radius:3px}
 @media(max-width:600px){.g{grid-template-columns:1fr}.mo{grid-template-columns:70px 1fr 90px}}
+#app:not([hidden]){display:flex;min-height:100vh}
+aside{width:220px;flex:none;background:var(--ink);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+aside b{font-size:17px;font-weight:600;padding:0 10px}
+nav{flex-direction:column;gap:2px;flex:none}
+nav button{text-align:left;width:100%}
+.sf{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+aside select,aside .out{background:#26383e;color:#fff;border:1px solid #3b5057;border-radius:6px;padding:7px 10px;font:inherit;width:100%}
+main{flex:1;min-width:0}
+@media(max-width:760px){#app:not([hidden]){flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}nav{flex-direction:row;flex-wrap:wrap}nav button{width:auto}.sf{margin:0 0 0 auto;flex-direction:row}aside select,aside .out{width:auto}}
 </style></head><body>
 <div id="auth" hidden></div>
 <div id="app" hidden>
-<header><b>Log Kerja</b><nav><button data-t="log">Log harian</button><button data-t="dash">Dashboard</button><button data-t="heat">Heatmap</button><button data-t="ag">Agenda</button><button data-t="ide">Bank ide</button><button data-t="set">Pengaturan</button></nav>
-<select id="yr" aria-label="Tahun"></select><button class="out" id="out">Keluar</button></header>
+<aside><b>Log Kerja</b>
+<nav><button data-t="log">Log harian</button><button data-t="dash">Dashboard</button><button data-t="heat">Heatmap</button><button data-t="ag">Agenda</button><button data-t="ide">Bank ide</button><button data-t="set">Pengaturan</button></nav>
+<div class="sf"><select id="yr" aria-label="Tahun"></select><button class="out" id="out">Keluar</button></div></aside>
 <main id="v"></main></div>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
