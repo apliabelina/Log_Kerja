@@ -115,13 +115,13 @@ function vSet(){
 const IF=[{k:'nama',l:'Kode dan nama IKU',w:'full'},{k:'deskripsi',l:'Deskripsi',t:'area',w:'full'},{k:'target',l:'Target tahunan',t:'number'},{k:'satuan',l:'Satuan'}];
 function vHeat(){
  const M=S.hm,y=S.year,val={};S.log.forEach(r=>val[r.tanggal]=(val[r.tanggal]||0)+(M=='j'?(r.durasi_menit||0)/60:1));
- const lib=new Set(S.libur.map(l=>l.tanggal)),mx=Math.max(1,...Object.values(val)),f=v=>M=='j'?v.toFixed(1):v,u=M=='j'?'jam':'output',c=a=>`rgba(180,69,47,${a})`;
+ const lib=new Set(S.libur.map(l=>l.tanggal)),mx=Math.max(1,...Object.values(val)),f=v=>M=='j'?v.toFixed(1):v,u=M=='j'?'jam':'output',c=t=>`rgb(${[200,207,214].map((x,i)=>Math.round(x+([11,42,91][i]-x)*t)).join(',')})`;
  let rows='';
  for(let m=0;m<12;m++){const dim=new Date(y,m+1,0).getDate();let cs='',tot=0,best=0,bd='-';
   for(let d=1;d<=31;d++){if(d>dim){cs+='<i class="x"></i>';continue}
    const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,v=val[k]||0,w=new Date(y,m,d).getDay(),off=w==0||w==6||lib.has(k);
    tot+=v;if(v>best){best=v;bd=d}
-   cs+=`<i class="${lib.has(k)?'lb':off?'off':''}" style="${v?`background:${c(.18+.82*v/mx)}`:''}" title="${tgl(k,1)}: ${f(v)} ${u}${lib.has(k)?' (libur)':''}"></i>`}
+   cs+=`<i class="${off?(lib.has(k)?'lb':'off')+(v?' act':''):''}" style="${v?`background:${c(.18+.82*v/mx)}`:''}" title="${tgl(k,1)}: ${f(v)} ${u}${lib.has(k)?' (libur)':''}"></i>`}
   rows+=`<div class="hr"><span>${BLN[m]}</span>${cs}<b>${f(tot)}</b><span class="mut">${bd=='-'?'-':'tgl '+bd}</span></div>`}
  $('#v').innerHTML=`<div class="bar"><select id="hm"><option value="n">Jumlah output</option><option value="j" ${M=='j'?'selected':''}>Jam kerja</option></select><span class="mut" style="align-self:center">Makin merah makin sibuk. Abu-abu: akhir pekan dan libur.</span></div>
  <div class="tw" style="padding:12px"><div style="min-width:860px"><div class="hr hh"><span></span>${Array.from({length:31},(_,i)=>`<span>${i+1}</span>`).join('')}<span>Total</span><span>Tersibuk</span></div>${rows}</div></div>
