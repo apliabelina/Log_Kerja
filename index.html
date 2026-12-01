@@ -47,6 +47,7 @@ main{flex:1;min-width:0}
 <main id="v"></main></div>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -78,14 +79,20 @@ function form(title,F,v,save){
 const short=o=>o.replace(/\s+/g,' ').slice(0,80);
 const LF=()=>[{k:'tanggal',l:'Tanggal',t:'date'},{k:'kategori',l:'Kategori',t:'select',o:opt('kategori')},{k:'judul',l:'Pekerjaan / judul',w:'full'},{k:'peminta',l:'Peminta / PIC'},{k:'format_output',l:'Format output',t:'select',o:opt('format')},{k:'link_file',l:'Link file (SharePoint/Drive)',w:'full'},{k:'iku',l:'IKU',t:'select',o:S.iku.map(i=>i.nama),w:'full',lab:short},{k:'durasi_menit',l:'Durasi (menit)',t:'number'},{k:'status',l:'Status',t:'select',o:opt('status')},{k:'catatan',l:'Catatan / kendala',t:'area',w:'full'}];
 const AF=()=>[{k:'tipe',l:'Jenis',t:'select',o:['meeting','deadline']},{k:'tanggal',l:'Tanggal',t:'date'},{k:'jam',l:'Jam (meeting)',t:'time'},{k:'no_undangan',l:'No. undangan'},{k:'nama',l:'Nama kegiatan / tugas',w:'full'},{k:'lokasi_link',l:'Lokasi / link',w:'full'},{k:'prioritas',l:'Prioritas (deadline)',t:'select',o:['Tinggi','Sedang','Rendah']},{k:'status',l:'Status (deadline)',t:'select',o:opt('status')},{k:'catatan',l:'Catatan',t:'area',w:'full'}];
+function unduh(nama,rows){
+ if(!rows.length)return alert('Tidak ada data untuk diunduh.');
+ const ws=XLSX.utils.json_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy'}),wb=XLSX.utils.book_new();
+ ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(50,Math.max(k.length,...rows.map(r=>String(r[k]??'').length))+2)}));
+ XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,nama+'.xlsx',{cellDates:true});
+}
 function vLog(){
  const cats=[...new Set(S.log.map(r=>r.kategori).filter(Boolean))].sort();
- $('#v').innerHTML=`<div class="bar"><select id="fb"><option value="">Semua bulan</option>${BLN.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('')}</select><select id="fk"><option value="">Semua kategori</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input id="fq" placeholder="Cari pekerjaan, peminta, catatan, Kode IKU"><span class="sp"></span><button class="pri" id="add">Tambah catatan</button></div><div class="tw"><table><thead><tr><th>Tanggal<th>Kategori<th>Pekerjaan<th>Peminta<th>IKU<th class="r">Menit<th>Status<th></thead><tbody id="tb"></tbody></table></div><p id="cnt" class="mut"></p>`;
+ $('#v').innerHTML=`<div class="bar"><select id="fb"><option value="">Semua bulan</option>${BLN.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('')}</select><select id="fk"><option value="">Semua kategori</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input id="fq" placeholder="Cari pekerjaan, peminta, catatan, Kode IKU"><span class="sp"></span><button id="xl">Unduh Excel</button><button class="pri" id="add">Tambah catatan</button></div><div class="tw"><table><thead><tr><th>Tanggal<th>Kategori<th>Pekerjaan<th>Peminta<th>IKU<th class="r">Menit<th>Status<th></thead><tbody id="tb"></tbody></table></div><p id="cnt" class="mut"></p>`;
  const draw=()=>{const m=$('#fb').value,k=$('#fk').value,q=$('#fq').value.toLowerCase();
   const L=S.log.filter(r=>(!m||r.bulan==m)&&(!k||r.kategori==k)&&(!q||[r.judul,r.peminta,r.catatan,r.iku].join(' ').toLowerCase().includes(q)));
   $('#tb').innerHTML=L.map(r=>`<tr><td>${tgl(r.tanggal)}<td>${esc(r.kategori)}<td>${esc(r.judul)} ${lk(r.link_file,'Berkas')}${r.catatan?`<div class="mut">${esc(r.catatan)}</div>`:''}<td>${esc(r.peminta)}<td title="${esc(r.iku)}">${esc(sk(r.iku))}<td class="r">${r.durasi_menit??''}<td>${chip(r.status)}<td class="act"><button data-e="${r.id}">Ubah</button><button data-d="${r.id}">Hapus</button>`).join('')||'<tr><td colspan="8" class="mut">Belum ada catatan untuk filter ini. Klik Tambah catatan untuk mulai.'
-  $('#cnt').textContent=`${L.length} catatan, ${jam(sum(L))}`};
- ['#fb','#fk'].forEach(s=>$(s).onchange=draw);$('#fq').oninput=draw;draw();
+  S.cur=L;$('#cnt').textContent=`${L.length} catatan, ${jam(sum(L))}`};
+ ['#fb','#fk'].forEach(s=>$(s).onchange=draw);$('#xl').onclick=()=>unduh('log-kerja-'+S.year,S.cur.map(r=>({Tanggal:new Date(r.tanggal+'T12:00'),Kategori:r.kategori,Pekerjaan:r.judul,Peminta:r.peminta,'Format output':r.format_output,'Link file':r.link_file,IKU:r.iku,'Durasi (menit)':r.durasi_menit,Status:r.status,Catatan:r.catatan})));$('#fq').oninput=draw;draw();
  $('#add').onclick=()=>form('Catatan baru',LF(),{tanggal:iso(new Date()),status:'Selesai'},o=>put('log_harian',0,o));
  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=S.log.find(x=>x.id==(b.dataset.e||b.dataset.d));b.dataset.e?form('Ubah catatan',LF(),r,o=>put('log_harian',r.id,o)):del('log_harian',r.id)};
 }
